@@ -76,8 +76,10 @@ def actionnaires_communs(media1: str, media2: str) -> str:
             lignes.append(f"{titre} : {nom}")
             lignes += [ecrire(c) for c in r["chaines"]]
             au_dessus = sorted(nx.ancestors(G, nom) & tous)
-            if au_dessus:
-                lignes.append(f"  Au-dessus de {nom} : {', '.join(au_dessus)}")
+            for a in au_dessus:
+                if not nx.ancestors(G, a) & tous:  # seulement le plus haut de la chaîne
+                    lignes.append(f"  Actionnaire indirect, par {nom} : {a}")
+                    lignes.append(ecrire(decrire_chemin(G, nx.shortest_path(G, a, nom))))
     if not lignes:
         lignes.append(f"Aucun actionnaire commun entre {noms[0]} et {noms[1]} dans le "
                       "corpus. Cela ne prouve pas qu'il n'en existe aucun.")

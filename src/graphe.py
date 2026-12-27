@@ -1,3 +1,4 @@
+#on enregistre les fct
 import difflib
 import re
 import unicodedata
@@ -27,14 +28,23 @@ def simplifier(texte):
     return " ".join(re.findall(r"[a-z0-9+&]+", texte))
 
 
+def sans_article(cle):
+    """'le parisien' -> 'parisien'"""
+    return re.sub(r"^(le|la|les|l) ", "", cle)
+
+
 def trouver_nom(G, texte):
     """Renvoie (nom exact ou None, suggestions)."""
     index = {simplifier(nom): nom for nom in G.nodes}
     cle = simplifier(texte)
     if cle in index:
         return index[cle], []
+    # même nom, à l'article près (Parisien -> Le Parisien), s'il n'y en a qu'un
+    memes = [nom for c, nom in index.items() if sans_article(c) == sans_article(cle)]
+    if len(memes) == 1:
+        return memes[0], []
     proches = difflib.get_close_matches(cle, index, n=3, cutoff=0.75)
-    return None, [index[p] for p in proches]
+    return None, memes or [index[p] for p in proches]
 
 
 def decrire_chemin(G, chemin):
